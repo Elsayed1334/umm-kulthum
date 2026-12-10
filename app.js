@@ -93,7 +93,7 @@ function play(i){
   curKey=favKey('s',s);
   if(s.c){ el('pCover').src=s.c; try{el('player').style.setProperty('--pc','url("'+s.c+'")')}catch(e){} }
   var pf=el('pFav'); if(pf){pf.classList.toggle('on',isFav(curKey)); pf.textContent=isFav(curKey)?'\u2665':'\u2661'}
-  if(el('pSub')) el('pSub').textContent=(radio?'راديو أم كلثوم — بث متواصل':'أم كلثوم — كوكب الشرق');
+  if(el('pSub')) el('pSub').textContent=(radio?'راديو أم كلثوم — بث متواصل':'كوكب الشرق — أم كلثوم');
   if(radio) el('radioName').textContent=s.t;
   document.querySelectorAll('.card-song').forEach(function(c){c.classList.toggle('playing', +c.dataset.i===i)});
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'أم كلثوم',album:'كوكب الشرق'})}catch(e){}}
@@ -117,7 +117,7 @@ function setRadioUI(){
   var b=el('radioBtn'); b.classList.toggle('on',radio);
   b.textContent=radio?'⏸ إيقاف الراديو':'🔴 راديو أم كلثوم';
   el('radioBanner').hidden=!radio;
-  if(el('pSub')) el('pSub').textContent=(radio?'راديو أم كلثوم — بث متواصل':'أم كلثوم — كوكب الشرق');
+  if(el('pSub')) el('pSub').textContent=(radio?'راديو أم كلثوم — بث متواصل':'كوكب الشرق — أم كلثوم');
 }
 el('radioBtn').onclick=function(){
   radio=!radio; setRadioUI();
@@ -141,7 +141,7 @@ document.querySelectorAll('.tab').forEach(function(t){
 });
 el('shareBtn').onclick=function(){
   var u=location.href, b=this;
-  if(navigator.share){navigator.share({title:'أم كلثوم — كوكب الشرق',url:u}).catch(function(){})}
+  if(navigator.share){navigator.share({title:'كوكب الشرق — أم كلثوم',url:u}).catch(function(){})}
   else{navigator.clipboard.writeText(u);b.textContent='اتنسخ اللينك ✓';setTimeout(function(){b.textContent='مشاركة التطبيق'},1800)}
 };
 document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.dataset.v);b.textContent='تم ✓';setTimeout(function(){b.textContent='نسخ'},1500)}});
