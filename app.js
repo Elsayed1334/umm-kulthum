@@ -246,7 +246,13 @@ function loop(ts){
   cc.globalAlpha=1;
   requestAnimationFrame(loop);
 }
-window.__ukdbg=function(){var mx=0; if(fdata) for(var i=0;i<fdata.length;i++) if(fdata[i]>mx) mx=fdata[i]; return {mode:mode,actx:actx?actx.state:null,maxBin:mx,bars:lv.map(function(v){return +v.toFixed(2)}).slice(0,12)};}; window.addEventListener('orientationchange',function(){setTimeout(fitBody,250)});
+window.__ukdbg=function(){var mx=0; if(fdata) for(var i=0;i<fdata.length;i++) if(fdata[i]>mx) mx=fdata[i]; return {mode:mode,actx:actx?actx.state:null,maxBin:mx,bars:lv.map(function(v){return +v.toFixed(2)}).slice(0,12)};};
+function fitBody(){var p=el('player'); if(p) document.body.style.paddingBottom=(p.offsetHeight+22)+'px'}
+fitBody();
+window.addEventListener('resize',function(){if(cv)cv.__fit=false;fitBody()});
+window.addEventListener('orientationchange',function(){setTimeout(function(){if(cv)cv.__fit=false;fitBody()},250)});
 setTimeout(fitBody,400);
+renderSongs(); renderConcerts(); renderFavs();
+if(cc){drawIdle();requestAnimationFrame(loop)}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}
 })();
