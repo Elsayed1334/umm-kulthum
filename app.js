@@ -238,7 +238,7 @@ function loop(ts){
   var g=grad(),bw=w/BARS;
   for(var b=0;b<BARS;b++){
     lv[b]+=(tgt[b]-lv[b])*(tgt[b]>lv[b]?.55:.14);
-    var bh=Math.max(2,lv[b]*(h-4));
+    var bh=Math.min(h-2,Math.max(2,lv[b]*(h-4)*1.35));
     cc.fillStyle=g;
     cc.globalAlpha=playing?.98:.5;
     cc.fillRect(b*bw+bw*.18,h-bh,bw*.64,bh);
