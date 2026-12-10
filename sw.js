@@ -1,4 +1,4 @@
-var C='uk-v2';
+var C='uk-v3';
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./style.css','./app.js','./songs.js','./concerts.js'])}).catch(function(){}))});
 self.addEventListener('fetch',function(e){
   var u=e.request.url;
