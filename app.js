@@ -181,9 +181,9 @@ function initGraph(){
 }
 function grad(){
   var g=cc.createLinearGradient(0,cv.clientHeight,0,0);
-  g.addColorStop(0,'#ff2020');g.addColorStop(.22,'#ff7a1a');g.addColorStop(.4,'#ffe01a');
-  g.addColorStop(.58,'#3dff5c');g.addColorStop(.74,'#25d9ff');g.addColorStop(.88,'#5b6bff');
-  g.addColorStop(1,'#b23cff');
+  g.addColorStop(0,'#6f3a12');g.addColorStop(.2,'#8f4f1c');g.addColorStop(.4,'#b06f28');
+  g.addColorStop(.58,'#cf9a3f');g.addColorStop(.74,'#e2b969');g.addColorStop(.88,'#efd69b');
+  g.addColorStop(1,'#f8ecc6');
   return g;
 }
 function fitCanvas(){
