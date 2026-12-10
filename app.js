@@ -163,7 +163,7 @@ jitter(); setInterval(jitter,9000);
 /* ---------- محلل الطيف (Web Audio API) ---------- */
 var cv=el('spec'), cc=cv?cv.getContext('2d'):null;
 var actx=null,anl=null,fdata=null,node=null,mode='real',zeroRuns=0,crossRetry=false;
-var BARS=44, lv=new Array(BARS).fill(0), tgt=new Array(BARS).fill(0);
+var BARS=48, lv=new Array(BARS).fill(0), tgt=new Array(BARS).fill(0);
 function initGraph(){
   if(actx||mode==='sim') return !!actx;
   try{
@@ -197,10 +197,12 @@ function sampleReal(){
   for(var i=0;i<n;i++) if(fdata[i]>max) max=fdata[i];
   if(max===0) zeroRuns++; else zeroRuns=0;
   if(zeroRuns>120) mode='sim';
+  var peak=Math.max(max,42);
   for(var b=0;b<BARS;b++){
-    var lo=Math.floor(Math.pow(b/BARS,1.7)*n), hi=Math.max(lo+1,Math.floor(Math.pow((b+1)/BARS,1.7)*n));
+    var lo=Math.floor(Math.pow(b/BARS,1.9)*n), hi=Math.max(lo+1,Math.floor(Math.pow((b+1)/BARS,1.9)*n));
     var v=0; for(var k=lo;k<hi&&k<n;k++) if(fdata[k]>v) v=fdata[k];
-    tgt[b]=Math.pow(v/255,1.15);
+    var val=Math.pow(v/peak,.85)*(1+.85*b/BARS);
+    tgt[b]=Math.max(.05,Math.min(1,val));
   }
 }
 function sampleSim(t){
@@ -239,7 +241,8 @@ function loop(ts){
 renderSongs(); renderConcerts(); renderFavs();
 function fitBody(){var p=el('player'); if(p) document.body.style.paddingBottom=(p.offsetHeight+22)+'px'}
 fitBody(); window.addEventListener('resize',function(){if(cv)cv.__fit=false;fitBody()});
-if(cc){drawIdle();requestAnimationFrame(loop)} window.addEventListener('orientationchange',function(){setTimeout(fitBody,250)});
+if(cc){drawIdle();requestAnimationFrame(loop)}
+window.__ukdbg=function(){var mx=0; if(fdata) for(var i=0;i<fdata.length;i++) if(fdata[i]>mx) mx=fdata[i]; return {mode:mode,actx:actx?actx.state:null,maxBin:mx,bars:lv.map(function(v){return +v.toFixed(2)}).slice(0,12)};}; window.addEventListener('orientationchange',function(){setTimeout(fitBody,250)});
 setTimeout(fitBody,400);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}
 })();
