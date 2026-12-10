@@ -53,7 +53,7 @@ main{max-width:1100px;margin:0 auto;padding:12px}
 .p-waves i:nth-child(2){animation-delay:.15s}.p-waves i:nth-child(3){animation-delay:.3s}.p-waves i:nth-child(4){animation-delay:.45s}.p-waves i:nth-child(5){animation-delay:.6s}
 @keyframes wave{0%,100%{height:6px}50%{height:26px}}
 .p-seekwrap{margin-top:8px}
-#seek{width:100%;height:28px;margin:0;accent-color:var(--gold);background:transparent;cursor:pointer}
+#seek{width:100%;height:28px;margin:0;accent-color:var(--gold);background:transparent;cursor:pointer;direction:rtl}
 .p-ctrls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:2px}
 .p-btn{background:#2a1f0b;border:1px solid #3f2f12;color:var(--gold);border-radius:50%;width:50px;height:50px;font-size:19px;cursor:pointer;display:grid;place-items:center;transition:transform .12s,background .2s}
 .p-btn:active{transform:scale(.94)}
