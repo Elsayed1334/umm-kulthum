@@ -14,7 +14,7 @@ function renderSongs(){
 }
 function songCard(s,i){
   var d=document.createElement('div'); d.className='card-song'; d.dataset.i=i;
-  d.innerHTML='<div class="cs-ic">'+(s.t.length?'⭐':'🎵')+'</div><div class="cs-t">'+esc(s.t)+'</div><div class="cs-d">'+(s.d?hm(s.d):'')+'</div>';
+  d.innerHTML='<img class="cs-img" loading="lazy" src="'+(s.c||'img/cover7.jpg')+'" alt=""><div class="cs-t">'+esc(s.t)+'</div><div class="cs-d">'+(s.d?hm(s.d):'')+(s.br?' · '+s.br+'k':'')+'</div>';
   d.onclick=function(){radio=false;setRadioUI();play(i)};
   return d;
 }
@@ -47,6 +47,7 @@ function play(i){
   cur=i; var s=all[i];
   A.src=s.u; A.play().catch(function(){});
   el('pTitle').textContent=s.t;
+  if(s.c) el('pCover').src=s.c;
   if(radio) el('radioName').textContent=s.t;
   document.querySelectorAll('.card-song').forEach(function(c){c.classList.toggle('playing', +c.dataset.i===i)});
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'أم كلثوم',album:'كوكب الشرق'})}catch(e){}}
@@ -68,7 +69,7 @@ el('seek').oninput=function(){ if(A.duration) A.currentTime=A.duration*(this.val
 function setRadioUI(){
   var b=el('radioBtn'); b.classList.toggle('on',radio);
   b.textContent=radio?'⏸ إيقاف الراديو':'🔴 راديو أم كلثوم';
-  el('radioNow').hidden=!radio;
+  el('radioBanner').hidden=!radio;
 }
 el('radioBtn').onclick=function(){
   radio=!radio; setRadioUI();
