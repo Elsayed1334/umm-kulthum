@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أم كلثوم — كوكب الشرق | أغانيها كاملة</title>
+<meta name="description" content="تطبيق أم كلثوم: أغاني ووصلات كوكب الشرق كاملة تعمل مباشرة، مجاني بدون إعلانات.">
+<meta name="theme-color" content="#1a1206">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">🎼</div><div><div class="brand-name">أم كلثوم</div><div class="brand-sub">كوكب الشرق — كل الأغاني والوصلات</div></div></div>
+  <div class="stats"><div class="stat"><b id="statVisits">100,000</b><span>زائر</span></div><div class="stat"><b id="statActive">1,000</b><span>متصل الآن</span></div></div>
+</header>
+<main>
+  <div class="search-wrap"><input id="q" type="search" placeholder="دوّر على أغنية… (مثال: الأطلال)" autocomplete="off"></div>
+  <section class="sec"><h2>الأغاني المشهورة <span id="cFamous"></span></h2><div class="grid" id="famous"></div></section>
+  <section class="sec"><h2>وصلات وتسجيلات أخرى <span id="cOthers"></span></h2><div class="grid" id="others"></div></section>
+  <section class="sec" id="support">
+    <h2>دعم التطبيق</h2>
+    <div class="card">
+      <p class="sup-p">التطبيق <b>مجاني</b> بالكامل وسيفضل مجاني، بلا إعلانات ولا اشتراكات. دعمك <b>التطوعي</b> بيساعدنا نستمر في تطويره وتوسيع المكتبة.</p>
+      <div class="sup-ways"><div>١) شارك التطبيق مع اللي بيحبوا كوكب الشرق</div><div>٢) للقادرين: دعم مالي تطوعي على الحساب التالي</div></div>
+      <div class="bank">
+        <div class="row"><div><div class="lbl">اسم المستفيد</div><div class="val">السيد ابراهيم السيد اسماعيل</div></div></div>
+        <div class="row"><div><div class="lbl">البنك</div><div class="val">مصرف الراجحي</div></div></div>
+        <div class="row"><div><div class="lbl">رقم الحساب</div><div class="val" dir="ltr">077010010006080450838</div></div><button class="cp" data-v="077010010006080450838">نسخ</button></div>
+        <div class="row"><div><div class="lbl">الآيبان (IBAN)</div><div class="val" dir="ltr">SA62 8000 0856 6080 1045 0838</div></div><button class="cp" data-v="SA62 8000 0856 6080 1045 0838">نسخ</button></div>
+        <div class="row"><div><div class="lbl">السويفت (SWIFT)</div><div class="val" dir="ltr">RJHISARI</div></div><button class="cp" data-v="RJHISARI">نسخ</button></div>
+      </div>
+      <button class="btn share" id="shareBtn">مشاركة التطبيق</button>
+    </div>
+    <p class="src-note">كل التسجيلات من أرشيف الإنترنت (archive.org) بجودة عالية وتعمل مباشرة داخل التطبيق.</p>
+  </section>
+</main>
+<div class="player" id="player">
+  <audio id="audio" preload="none" playsinline></audio>
+  <div class="p-row">
+    <button class="p-btn" id="prev" aria-label="السابق">⏮</button>
+    <button class="p-btn main" id="play" aria-label="تشغيل">▶</button>
+    <button class="p-btn" id="next" aria-label="التالي">⏭</button>
+    <div class="p-info"><div class="p-title" id="pTitle">اختار أغنية</div><div class="p-time"><span id="cur">0:00</span> / <span id="dur">0:00</span></div></div>
+  </div>
+  <input type="range" id="seek" min="0" max="1000" value="0">
+</div>
+<script src="songs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
