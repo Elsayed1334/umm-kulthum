@@ -141,7 +141,7 @@ document.querySelectorAll('.tab').forEach(function(t){
 });
 el('shareBtn').onclick=function(){
   var u=location.href, b=this;
-  if(navigator.share){navigator.share({title:'كوكب الشرق — أم كلثوم',url:u}).catch(function(){})}
+  if(navigator.share){navigator.share({title:'ليالي أم كلثوم',url:u}).catch(function(){})}
   else{navigator.clipboard.writeText(u);b.textContent='اتنسخ اللينك ✓';setTimeout(function(){b.textContent='مشاركة التطبيق'},1800)}
 };
 document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.dataset.v);b.textContent='تم ✓';setTimeout(function(){b.textContent='نسخ'},1500)}});
