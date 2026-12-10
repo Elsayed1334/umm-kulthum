@@ -154,5 +154,5 @@ renderSongs(); renderConcerts(); renderFavs();
 function fitBody(){var p=el('player'); if(p) document.body.style.paddingBottom=(p.offsetHeight+22)+'px'}
 fitBody(); window.addEventListener('resize',fitBody); window.addEventListener('orientationchange',function(){setTimeout(fitBody,250)});
 setTimeout(fitBody,400);
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}
 })();

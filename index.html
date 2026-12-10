@@ -2,13 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script>
+/* نسخة الكاش: لو الرقم اتغير بنمسح الكاش القديم والـservice worker مرة واحدة */
+(function(){try{var V='uk-8';if(localStorage.getItem('uk_swv')!==V){localStorage.setItem('uk_swv',V);
+if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
+if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}}}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ليالي أم كلثوم — أغانيها كاملة وحفلاتها وراديو ٢٤ ساعة</title>
 <meta name="description" content="ليالي أم كلثوم: كل أغانيها كاملة، حفلاتها فيديو، وراديو ٢٤ ساعة. مجاني بدون إعلانات.">
 <meta name="theme-color" content="#1a1206">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="top">
@@ -76,8 +82,8 @@
   <div class="vhead"><div><div class="vtitle" id="vTitle"></div><div class="vsub" id="vSub"></div></div><button class="close" id="vClose">X</button></div>
   <div id="vHolder"></div>
 </div></div>
-<script src="songs.js?v=7"></script>
-<script src="concerts.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="songs.js?v=8"></script>
+<script src="concerts.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
