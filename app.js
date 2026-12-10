@@ -168,14 +168,14 @@ function initGraph(){
   if(actx||mode==='sim') return !!actx;
   try{
     var AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC||!cv){mode='sim';return false}
+    if(!AC||!cv){mode='sim';window.__ukerr='noAC='+!!AC+',noCv='+!!cv;return false}
     actx=new AC();
     node=actx.createMediaElementSource(A);
     anl=actx.createAnalyser(); anl.fftSize=256; anl.smoothingTimeConstant=.75;
     node.connect(anl); anl.connect(actx.destination);
     fdata=new Uint8Array(anl.frequencyBinCount);
     return true;
-  }catch(e){mode='sim';return false}
+  }catch(e){mode='sim';window.__ukerr=e.name+': '+e.message;return false}
 }
 function grad(){
   var g=cc.createLinearGradient(0,cv.clientHeight,0,0);
