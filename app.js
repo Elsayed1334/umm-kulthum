@@ -164,8 +164,10 @@ jitter(); setInterval(jitter,9000);
 var cv=el('spec'), cc=cv?cv.getContext('2d'):null;
 var actx=null,anl=null,fdata=null,node=null,mode='real',zeroRuns=0,crossRetry=false;
 var BARS=48, lv=new Array(BARS).fill(0), tgt=new Array(BARS).fill(0);
+var graphFailed=false;
 function initGraph(){
-  if(actx||mode==='sim') return !!actx;
+  if(actx) return true;
+  if(graphFailed) return false;
   try{
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC||!cv){mode='sim';window.__ukerr='noAC='+!!AC+',noCv='+!!cv;return false}
@@ -175,7 +177,7 @@ function initGraph(){
     node.connect(anl); anl.connect(actx.destination);
     fdata=new Uint8Array(anl.frequencyBinCount);
     return true;
-  }catch(e){mode='sim';window.__ukerr=e.name+': '+e.message;return false}
+  }catch(e){graphFailed=true;mode='sim';window.__ukerr=e.name+': '+e.message;return false}
 }
 function grad(){
   var g=cc.createLinearGradient(0,cv.clientHeight,0,0);
@@ -233,7 +235,6 @@ function loop(ts){
     mode=used?'real':'sim';
   } else {
     for(var z=0;z<BARS;z++) tgt[z]=0;
-    mode=(anl&&actx&&actx.state==='running')?'real':'sim';
   }
   var g=grad(),bw=w/BARS;
   for(var b=0;b<BARS;b++){

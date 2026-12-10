@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>
 /* نسخة الكاش: لو الرقم اتغير بنمسح الكاش القديم والـservice worker مرة واحدة */
-(function(){try{var V='uk-13';if(localStorage.getItem('uk_swv')!==V){localStorage.setItem('uk_swv',V);
+(function(){try{var V='uk-14';if(localStorage.getItem('uk_swv')!==V){localStorage.setItem('uk_swv',V);
 if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
 if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}}}catch(e){}})();
 </script>
@@ -84,6 +84,6 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 </div></div>
 <script src="songs.js?v=12"></script>
 <script src="concerts.js?v=12"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
