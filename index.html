@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>
 /* نسخة الكاش: لو الرقم اتغير بنمسح الكاش القديم والـservice worker مرة واحدة */
-(function(){try{var V='uk-16';if(localStorage.getItem('uk_swv')!==V){localStorage.setItem('uk_swv',V);
+(function(){try{var V='uk-17';if(localStorage.getItem('uk_swv')!==V){localStorage.setItem('uk_swv',V);
 if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
 if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}}}catch(e){}})();
 </script>
@@ -14,7 +14,7 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 <meta name="theme-color" content="#1a1206">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header class="top">
@@ -61,7 +61,7 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 </main>
 <div class="player" id="player">
   <audio id="audio" preload="none" playsinline crossorigin="anonymous"></audio>
-  <div class="p-vis" id="pVis"><img class="p-visbg" id="pVisBg" src="img/cover7.jpg" alt=""><canvas id="spec"></canvas></div>
+  <div class="p-bg"><img class="p-visbg" id="pVisBg" src="img/cover7.jpg" alt=""><canvas id="spec"></canvas></div>
   <div class="p-top">
     <div class="p-disc"><img class="p-cover" id="pCover" src="img/cover7.jpg" alt="أم كلثوم"></div>
     <div class="p-info">
@@ -84,6 +84,6 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 </div></div>
 <script src="songs.js?v=12"></script>
 <script src="concerts.js?v=12"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
