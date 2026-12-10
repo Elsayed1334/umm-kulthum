@@ -22,7 +22,7 @@ function renderConcerts(){
   var g=el('concerts'); g.innerHTML=''; el('cConc').textContent='('+CONCERTS.length+')';
   CONCERTS.forEach(function(c){
     var d=document.createElement('div'); d.className='card-song';
-    d.innerHTML='<div class="cs-ic">🎬</div><div class="cs-t">'+esc(c.t)+'</div><div class="cs-d">'+esc(c.sub||'')+(c.d?' · '+hm(c.d):'')+'</div>';
+    d.innerHTML='<div class="cs-ic">🎬</div><div class="cs-t">'+esc(c.t)+'</div><div class="cs-d">'+esc(c.sub||'')+(c.d?' · '+hm(c.d):'')+(c.h?' · '+c.h+'p':'')+'</div>';
     d.onclick=function(){openConcert(c)};
     g.appendChild(d);
   });
