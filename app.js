@@ -196,7 +196,6 @@ function sampleReal(){
   var n=fdata.length,max=0;
   for(var i=0;i<n;i++) if(fdata[i]>max) max=fdata[i];
   if(max===0) zeroRuns++; else zeroRuns=0;
-  if(zeroRuns>120) mode='sim';
   var peak=Math.max(max,42);
   for(var b=0;b<BARS;b++){
     var lo=Math.floor(Math.pow(b/BARS,1.9)*n), hi=Math.max(lo+1,Math.floor(Math.pow((b+1)/BARS,1.9)*n));
@@ -224,9 +223,18 @@ function loop(ts){
   if(!cv.__fit){fitCanvas();cv.__fit=true}
   var w=cv.clientWidth,h=cv.clientHeight;
   cc.clearRect(0,0,w,h);
-  var playing=!A.paused;
-  if(playing){ if(mode==='real'&&anl) sampleReal(); else sampleSim(ts||0); }
-  else { for(var z=0;z<BARS;z++) tgt[z]=0; }
+  var playing=!A.paused, used=false;
+  if(playing){
+    if(anl&&actx&&actx.state==='running'){
+      sampleReal();
+      if(zeroRuns<45) used=true;
+    }
+    if(!used) sampleSim(ts||0);
+    mode=used?'real':'sim';
+  } else {
+    for(var z=0;z<BARS;z++) tgt[z]=0;
+    mode=(anl&&actx&&actx.state==='running')?'real':'sim';
+  }
   var g=grad(),bw=w/BARS;
   for(var b=0;b<BARS;b++){
     lv[b]+=(tgt[b]-lv[b])*(tgt[b]>lv[b]?.55:.14);
@@ -238,10 +246,6 @@ function loop(ts){
   cc.globalAlpha=1;
   requestAnimationFrame(loop);
 }
-renderSongs(); renderConcerts(); renderFavs();
-function fitBody(){var p=el('player'); if(p) document.body.style.paddingBottom=(p.offsetHeight+22)+'px'}
-fitBody(); window.addEventListener('resize',function(){if(cv)cv.__fit=false;fitBody()});
-if(cc){drawIdle();requestAnimationFrame(loop)}
 window.__ukdbg=function(){var mx=0; if(fdata) for(var i=0;i<fdata.length;i++) if(fdata[i]>mx) mx=fdata[i]; return {mode:mode,actx:actx?actx.state:null,maxBin:mx,bars:lv.map(function(v){return +v.toFixed(2)}).slice(0,12)};}; window.addEventListener('orientationchange',function(){setTimeout(fitBody,250)});
 setTimeout(fitBody,400);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}
