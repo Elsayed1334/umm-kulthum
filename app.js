@@ -198,12 +198,11 @@ function sampleReal(){
   var n=fdata.length,max=0;
   for(var i=0;i<n;i++) if(fdata[i]>max) max=fdata[i];
   if(max===0) zeroRuns++; else zeroRuns=0;
-  var peak=Math.max(max,42);
   for(var b=0;b<BARS;b++){
     var lo=Math.floor(Math.pow(b/BARS,1.9)*n), hi=Math.max(lo+1,Math.floor(Math.pow((b+1)/BARS,1.9)*n));
     var v=0; for(var k=lo;k<hi&&k<n;k++) if(fdata[k]>v) v=fdata[k];
-    var val=Math.pow(v/peak,.85)*(1+.85*b/BARS);
-    tgt[b]=Math.max(.05,Math.min(1,val));
+    var val=Math.pow(v/255,.7)*(.45+.95*b/BARS);
+    tgt[b]=Math.max(.04,Math.min(.97,val));
   }
 }
 function sampleSim(t){
