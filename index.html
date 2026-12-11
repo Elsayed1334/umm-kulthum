@@ -14,7 +14,7 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 <meta name="theme-color" content="#1a1206">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
 </head>
@@ -79,6 +79,7 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
     <button class="p-btn" id="next">⏭</button>
     <button class="p-btn fav" id="pFav" aria-label="المفضل">♡</button>
   </div>
+  <div class="p-wakewrap"><button class="wake-btn" id="wakeBtn" hidden>🔒 منع قفل الشاشة</button></div>
 </div>
 <div class="overlay" id="overlay"><div class="vbox">
   <div class="vhead"><div><div class="vtitle" id="vTitle"></div><div class="vsub" id="vSub"></div></div><button class="close" id="vClose">X</button></div>
@@ -86,6 +87,6 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 </div></div>
 <script src="songs.js?v=12"></script>
 <script src="concerts.js?v=12"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

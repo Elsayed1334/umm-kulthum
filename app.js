@@ -97,20 +97,75 @@ function play(i){
   if(el('pSub')) el('pSub').textContent=(radio?'راديو أم كلثوم — بث متواصل':'كوكب الشرق — أم كلثوم');
   if(radio) el('radioName').textContent=s.t;
   document.querySelectorAll('.card-song').forEach(function(c){c.classList.toggle('playing', +c.dataset.i===i)});
-  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'أم كلثوم',album:'كوكب الشرق'})}catch(e){}}
+  setMediaSession(s.t, s.c||'img/cover1.jpg');
+  if(window.Android&&window.Android.bgStart){try{window.Android.bgStart(s.t,(s.c||'img/cover1.jpg').replace('img/',''))}catch(e){}}
 }
 function nextRandom(){
   if(!radio) return (cur+1)%all.length;
   var i=cur; while(i===cur&&all.length>1) i=Math.floor(Math.random()*all.length);
   return i;
 }
+/* ---------- شاشة القفل + الخلفية ---------- */
+function setMediaSession(title, cover){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:title, artist:'أم كلثوم', album:'كوكب الشرق',
+      artwork:[{src:cover,sizes:'512x512',type:'image/jpeg'},{src:cover,sizes:'256x256',type:'image/jpeg'}]
+    });
+  }catch(e){}
+  try{
+    navigator.mediaSession.setActionHandler('play',function(){A.play().catch(function(){})});
+    navigator.mediaSession.setActionHandler('pause',function(){A.pause()});
+    navigator.mediaSession.setActionHandler('previoustrack',function(){el('prev').click()});
+    navigator.mediaSession.setActionHandler('nexttrack',function(){el('next').click()});
+    navigator.mediaSession.setActionHandler('seekbackward',function(d){var s=(d&&d.seekOffset)||15;A.currentTime=Math.max(0,A.currentTime-s)});
+    navigator.mediaSession.setActionHandler('seekforward',function(d){var s=(d&&d.seekOffset)||15;A.currentTime=Math.min(A.duration||1e9,A.currentTime+s)});
+    navigator.mediaSession.setActionHandler('seekto',function(d){if(d&&d.seekTime!=null)A.currentTime=d.seekTime});
+    navigator.mediaSession.setActionHandler('stop',function(){A.pause();A.currentTime=0});
+  }catch(e){}
+}
+function setPlaybackState(st){ try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState=st; }catch(e){} }
+function updatePositionState(){
+  try{
+    if('mediaSession' in navigator && navigator.mediaSession.setPositionState && isFinite(A.duration) && A.duration>0){
+      navigator.mediaSession.setPositionState({duration:A.duration,position:Math.min(A.currentTime,A.duration),playbackRate:A.playbackRate||1});
+    }
+  }catch(e){}
+}
+/* ---------- Wake Lock: منع قفل الشاشة ---------- */
+var wakeLock=null, wakeWanted=false;
+function wakeSupported(){ return !!(navigator.wakeLock && navigator.wakeLock.request); }
+function updateWakeBtn(){
+  var b=el('wakeBtn'); if(!b) return;
+  b.classList.toggle('on',wakeWanted);
+  b.textContent=wakeWanted?'🔓 قفل الشاشة مسموح':'🔒 منع قفل الشاشة';
+  b.hidden=!wakeSupported();
+}
+function requestWake(){
+  if(!wakeSupported()) return;
+  navigator.wakeLock.request('screen').then(function(l){
+    wakeLock=l;
+    l.addEventListener('release',function(){ wakeLock=null; });
+  }).catch(function(){});
+}
+function toggleWake(){
+  wakeWanted=!wakeWanted;
+  if(wakeWanted) requestWake();
+  else if(wakeLock){ try{wakeLock.release()}catch(e){} wakeLock=null; }
+  updateWakeBtn();
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&wakeWanted&&!wakeLock) requestWake();
+});
+
 el('play').onclick=function(){ if(cur<0){play(0);return;} if(A.paused)A.play(); else A.pause(); };
 el('next').onclick=function(){ play(radio?nextRandom():(cur+1)%all.length) };
 el('prev').onclick=function(){ play(radio?nextRandom():(cur-1+all.length)%all.length) };
 el('pFav').onclick=function(){ if(curKey) toggleFav(curKey); };
-A.onplay=function(){el('play').textContent='⏸';el('player').classList.add('playing')};
-A.onpause=function(){el('play').textContent='▶';el('player').classList.remove('playing')};
-A.ontimeupdate=function(){ el('cur').textContent=fmt(A.currentTime); if(A.duration){el('dur').textContent=fmt(A.duration); el('seek').value=Math.round(A.currentTime/A.duration*1000)} };
+A.onplay=function(){el('play').textContent='⏸';el('player').classList.add('playing');setPlaybackState('playing');if(window.Android&&window.Android.bgStart&&cur>=0){var s=all[cur];try{window.Android.bgStart(s.t,(s.c||'img/cover1.jpg').replace('img/',''))}catch(e){}}};
+A.onpause=function(){el('play').textContent='▶';el('player').classList.remove('playing');setPlaybackState('paused');if(window.Android&&window.Android.bgStop){try{window.Android.bgStop()}catch(e){}}};
+A.ontimeupdate=function(){ el('cur').textContent=fmt(A.currentTime); if(A.duration){el('dur').textContent=fmt(A.duration); el('seek').value=Math.round(A.currentTime/A.duration*1000)} updatePositionState(); };
 A.onended=function(){ play(radio?nextRandom():(cur+1)%all.length) };
 A.onerror=function(){
   if(A.getAttribute('crossorigin')&&!crossRetry){
@@ -132,6 +187,7 @@ el('radioBtn').onclick=function(){
   radio=!radio; setRadioUI();
   if(radio){ el('radioName').textContent='…'; play(nextRandom()); }
 };
+var wb=el('wakeBtn'); if(wb){ wb.onclick=toggleWake; updateWakeBtn(); }
 el('q').oninput=function(){
   var q=this.value.trim();
   document.querySelectorAll('#view-songs .card-song').forEach(function(c){
