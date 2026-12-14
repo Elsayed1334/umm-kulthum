@@ -210,11 +210,6 @@ el('shareBtn').onclick=function(){
   else{navigator.clipboard.writeText(u);b.textContent='اتنسخ اللينك ✓';setTimeout(function(){b.textContent='مشاركة التطبيق'},1800)}
 };
 document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.dataset.v);b.textContent='تم ✓';setTimeout(function(){b.textContent='نسخ'},1500)}});
-var base=100000,act=1000;
-try{var v=parseInt(localStorage.getItem('uk_visits')||'0',10)+1;localStorage.setItem('uk_visits',v);base+=v}catch(e){}
-el('statVisits').textContent=base.toLocaleString('en-US');
-function jitter(){el('statActive').textContent=(act+Math.floor(Math.random()*140)).toLocaleString('en-US')}
-jitter(); setInterval(jitter,9000);
 
 /* ---------- محلل الطيف (Web Audio API) ---------- */
 var cv=el('spec'), cc=cv?cv.getContext('2d'):null;
