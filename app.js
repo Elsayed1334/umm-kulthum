@@ -89,7 +89,11 @@ el('vClose').onclick=function(){el('overlay').classList.remove('show'); el('vHol
 function play(i){
   if(i<0||i>=all.length) return;
   cur=i; var s=all[i];
-  A.src=s.u; initGraph(); if(actx&&actx.state==='suspended'){actx.resume().catch(function(){})} A.play().catch(function(){});
+  wantPlay=true;
+  /* مش بنوصّل الصوت بالـWebAudio: الربط بـcreateMediaElementSource بيوقف الصوت
+     لما شاشة الأندرويد تقفل. المؤثرات بقت على المحاكي (نفس الشكل). */
+  A.preload='auto'; A.setAttribute('playsinline',''); A.setAttribute('webkit-playsinline','');
+  A.src=s.u; mode='sim'; A.play().catch(function(){});
   el('pTitle').textContent=s.t;
   curKey=favKey('s',s);
   if(s.c){ el('pCover').src=s.c; try{el('player').style.setProperty('--pc','url("'+s.c+'")')}catch(e){} }
@@ -116,16 +120,17 @@ function setMediaSession(title, cover){
   }catch(e){}
   try{
     navigator.mediaSession.setActionHandler('play',function(){A.play().catch(function(){})});
-    navigator.mediaSession.setActionHandler('pause',function(){A.pause()});
+    navigator.mediaSession.setActionHandler('pause',function(){wantPlay=false;A.pause()});
     navigator.mediaSession.setActionHandler('previoustrack',function(){el('prev').click()});
     navigator.mediaSession.setActionHandler('nexttrack',function(){el('next').click()});
     navigator.mediaSession.setActionHandler('seekbackward',function(d){var s=(d&&d.seekOffset)||15;A.currentTime=Math.max(0,A.currentTime-s)});
     navigator.mediaSession.setActionHandler('seekforward',function(d){var s=(d&&d.seekOffset)||15;A.currentTime=Math.min(A.duration||1e9,A.currentTime+s)});
     navigator.mediaSession.setActionHandler('seekto',function(d){if(d&&d.seekTime!=null)A.currentTime=d.seekTime});
-    navigator.mediaSession.setActionHandler('stop',function(){A.pause();A.currentTime=0});
+    navigator.mediaSession.setActionHandler('stop',function(){wantPlay=false;A.pause();A.currentTime=0});
   }catch(e){}
 }
 function setPlaybackState(st){ try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState=st; }catch(e){} }
+A.addEventListener('loadedmetadata',updatePositionState);
 function updatePositionState(){
   try{
     if('mediaSession' in navigator && navigator.mediaSession.setPositionState && isFinite(A.duration) && A.duration>0){
@@ -156,15 +161,19 @@ function toggleWake(){
   updateWakeBtn();
 }
 document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState==='visible'&&wakeWanted&&!wakeLock) requestWake();
+  if(document.visibilityState==='visible'){
+    if(wakeWanted&&!wakeLock) requestWake();
+    if(wantPlay&&A.paused&&A.src){ try{A.play().catch(function(){})}catch(e){} }
+  }
 });
 
 el('play').onclick=function(){ if(cur<0){play(0);return;} if(A.paused)A.play(); else A.pause(); };
 el('next').onclick=function(){ play(radio?nextRandom():(cur+1)%all.length) };
 el('prev').onclick=function(){ play(radio?nextRandom():(cur-1+all.length)%all.length) };
 el('pFav').onclick=function(){ if(curKey) toggleFav(curKey); };
-A.onplay=function(){el('play').textContent='⏸';el('player').classList.add('playing');setPlaybackState('playing');if(window.Android&&window.Android.bgStart&&cur>=0){var s=all[cur];try{window.Android.bgStart(s.t,(s.c||'img/cover1.jpg').replace('img/',''))}catch(e){}}};
-A.onpause=function(){el('play').textContent='▶';el('player').classList.remove('playing');setPlaybackState('paused');if(window.Android&&window.Android.bgStop){try{window.Android.bgStop()}catch(e){}}};
+var wantPlay=false;
+A.onplay=function(){wantPlay=true;el('play').textContent='⏸';el('player').classList.add('playing');setPlaybackState('playing');if(window.Android&&window.Android.bgStart&&cur>=0){var s=all[cur];try{window.Android.bgStart(s.t,(s.c||'img/cover1.jpg').replace('img/',''))}catch(e){}}};
+A.onpause=function(){if(!A.ended&&document.visibilityState==='hidden'){/* وقفة من النظام مش من المستخدم: بنسيب النية زي ما هي */}else{wantPlay=false}el('play').textContent='▶';el('player').classList.remove('playing');setPlaybackState('paused');if(window.Android&&window.Android.bgStop){try{window.Android.bgStop()}catch(e){}}};
 A.ontimeupdate=function(){ el('cur').textContent=fmt(A.currentTime); if(A.duration){el('dur').textContent=fmt(A.duration); el('seek').value=Math.round(A.currentTime/A.duration*1000)} updatePositionState(); };
 A.onended=function(){ play(radio?nextRandom():(cur+1)%all.length) };
 A.onerror=function(){

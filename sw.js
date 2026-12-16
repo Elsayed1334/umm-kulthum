@@ -1,5 +1,5 @@
-var C='uk-v16';
-self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./style.css'])}).catch(function(){}))});
+var C='uk-v17';
+self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./style.css','./app.js','./songs.js','./concerts.js','./manifest.json','./icon.png'])}).catch(function(){}))});
 self.addEventListener('activate',function(e){e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}))})]))});
 self.addEventListener('fetch',function(e){
   var u=e.request.url;
