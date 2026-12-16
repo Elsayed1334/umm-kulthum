@@ -609,7 +609,7 @@ function renderQ(){
   var w=$('quizBox'); if(!w)return;
   if(!Q.cur)Q.cur=newQ();
   var c=Q.cur;
-  w.innerHTML='<div class="quiz-head"><div><b>'+Q.score+'</b> نقطة</div><div>سلسلة: <b>'+Q.streak+'</b></div><div>أحسن نتيجة: <b>'+Q.best+'</b></div></div>'+
+  w.innerHTML='<div class="quiz-head"><div><b id="qScore">'+Q.score+'</b> نقطة</div><div>سلسلة: <b id="qStreak">'+Q.streak+'</b></div><div>أحسن نتيجة: <b id="qBest">'+Q.best+'</b></div></div>'+
     '<div class="quiz-q">'+esc(c.q)+'</div><div class="quiz-opts" id="qopts"></div><div class="quiz-fb" id="qfb"></div>';
   var o=$('qopts');
   c.opts.forEach(function(op){
@@ -622,6 +622,7 @@ function renderQ(){
       if(!ok){o.querySelectorAll('.qopt').forEach(function(x){if(x.textContent===c.ans)x.classList.add('good')})}
       if(ok){Q.score+=10;Q.streak++;if(Q.score>Q.best){Q.best=Q.score;ss('uk_best',Q.best)}}
       else{Q.streak=0}
+      if($('qScore'))$('qScore').textContent=Q.score; if($('qStreak'))$('qStreak').textContent=Q.streak; if($('qBest'))$('qBest').textContent=Q.best;
       $('qfb').innerHTML=(ok?'<span style="color:#7bd88f">صح ✓</span>':'<span style="color:#ff8b9a">غلط — الصح: '+esc(c.ans)+'</span>')+' <button class="p-mini" id="qnext">السؤال اللي بعده</button>';
       $('qnext').onclick=function(){Q.cur=newQ();renderQ()};
     };
