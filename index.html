@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <script>
 /* نسخة الكاش: لو الرقم اتغير بنمسح الكاش القديم والـservice worker مرة واحدة */
-(function(){try{var V='uk-19';if(localStorage.getItem('uk_swv')!==V){localStorage.setItem('uk_swv',V);
+(function(){try{var V='uk-21';if(localStorage.getItem('uk_swv')!==V){localStorage.setItem('uk_swv',V);
 if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
-if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}}}catch(e){}})();
+if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('uk-audio')!==0)caches.delete(k)})})}}}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ليالي أم كلثوم — أغانيها كاملة وحفلاتها وراديو ٢٤ ساعة</title>
@@ -18,52 +18,48 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 <meta name="apple-mobile-web-app-title" content="ليالي أم كلثوم">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
 </head>
 <body>
 <header class="top">
   <div class="brand"><div class="logo">🎼</div><div><div class="brand-name">ليالي أم كلثوم</div><div class="brand-sub">كوكب الشرق</div></div></div>
+  <button class="gear" id="btnSet" aria-label="إعدادات">⚙</button>
 </header>
 <nav class="tabs">
   <button class="tab active" data-v="songs">الأغاني</button>
   <button class="tab" data-v="concerts">الحفلات</button>
+  <button class="tab" data-v="bio">السيرة</button>
+  <button class="tab" data-v="films">الأفلام</button>
   <button class="tab" data-v="favs">المفضلة <span id="cFav"></span></button>
-  <button class="tab" data-v="support">دعم التطبيق</button>
   <button class="radio-btn" id="radioBtn">🔴 راديو أم كلثوم</button>
 </nav>
 <main>
   <section class="view active" id="view-songs">
-    <div class="search-wrap"><input id="q" type="search" placeholder="دوّر على أغنية… (مثال: الأطلال)" autocomplete="off"></div>
+    <div class="search-wrap"><input id="q" type="search" placeholder="دوّر بالاسم أو المؤلف أو الملحن أو سنة التسجيل…" autocomplete="off"></div>
+    <div class="radio-banner" id="resumeCard" hidden><div style="flex:1"><div class="rb-t">كمّل من حيث ما وقفت</div><div class="rb-s" id="resumeTitle"></div></div><button class="btn" id="resumeBtn">كمّل</button><button class="close" id="resumeClose">X</button></div>
+    <div class="chips" id="chips"></div>
     <div class="radio-banner" id="radioBanner" hidden><img src="img/cover5.jpg" alt="أم كلثوم"><div><div class="rb-t">راديو أم كلثوم</div><div class="rb-s">شغال دلوقتي: <b id="radioName"></b></div><div class="rb-h">بث متواصل من تسجيلات كوكب الشرق — ٢٤ ساعة</div></div></div>
+    <div class="sec" id="resSec" hidden><h2>نتايج البحث <span id="cRes"></span></h2><div class="grid" id="resGrid"></div><div class="empty" id="resEmpty" hidden>مفيش نتايج — جرّب كلمة تانية.</div></div>
     <div class="sec"><h2>الأغاني المشهورة <span id="cFamous"></span></h2><div class="grid" id="famous"></div></div>
     <div class="sec"><h2>وصلات وتسجيلات أخرى <span id="cOthers"></span></h2><div class="grid" id="others"></div></div>
   </section>
   <section class="view" id="view-concerts">
-    <div class="sec"><h2>حفلاتها كاملة <span id="cConc"></span></h2><p class="hint">اضغط على أي حفلة تتفرج عليها كاملة جوه التطبيق.</p><div class="grid" id="concerts"></div></div>
+    <div class="sec"><h2>حفلاتها كاملة <span id="cConc"></span></h2><p class="hint">اضغط على أي حفلة تفتح صفحتها: السنة والمكان والمدة، وتتفرج عليها كاملة جوه التطبيق.</p><div class="grid" id="concerts"></div></div>
+  </section>
+  <section class="view" id="view-bio"><div id="bioBody"></div></section>
+  <section class="view" id="view-films">
+    <div class="sec"><h2>أفلامها الستة</h2><p class="hint">مثّلت وغنت في ستة أفلام بين ١٩٣٦ و١٩٤٧. اضغط على أي فيلم تشوف أغانيه.</p><div class="grid" id="filmsGrid"></div></div>
+    <div class="sec" id="filmSongsSec" hidden><h2 id="filmSongsTitle"></h2><div class="grid" id="filmSongs"></div></div>
   </section>
   <section class="view" id="view-favs">
     <div class="sec"><h2>المفضلة <span id="cFavTop"></span></h2><p class="hint">كل أغنية أو حفلة دُست على القلب بتتجمع هنا وتفضل محفوظة على جهازك.</p><div class="grid" id="favs"></div><div class="empty" id="favEmpty">لسه مفيش حاجة في المفضلة — دوس على القلب ♡ في أي أغنية أو حفلة.</div></div>
-  </section>
-  <section class="view" id="view-support">
-    <div class="sec"><h2>دعم التطبيق</h2>
-      <div class="card">
-        <p class="sup-p">التطبيق <b>مجاني</b> بالكامل وسيفضل مجاني، بلا إعلانات ولا اشتراكات. دعمك <b>التطوعي</b> بيساعدنا نستمر في تطويره وتوسيع المكتبة.</p>
-        <div class="sup-ways"><div>١) شارك التطبيق مع اللي بيحبوا كوكب الشرق</div><div>٢) للقادرين: دعم مالي تطوعي على الحساب التالي</div></div>
-        <div class="bank">
-          <div class="row"><div><div class="lbl">اسم المستفيد</div><div class="val">السيد ابراهيم السيد اسماعيل</div></div></div>
-          <div class="row"><div><div class="lbl">البنك</div><div class="val">مصرف الراجحي</div></div></div>
-          <div class="row"><div><div class="lbl">رقم الحساب</div><div class="val" dir="ltr">077010010006080450838</div></div><button class="cp" data-v="077010010006080450838">نسخ</button></div>
-          <div class="row"><div><div class="lbl">الآيبان (IBAN)</div><div class="val" dir="ltr">SA62 8000 0856 6080 1045 0838</div></div><button class="cp" data-v="SA62 8000 0856 6080 1045 0838">نسخ</button></div>
-          <div class="row"><div><div class="lbl">السويفت (SWIFT)</div><div class="val" dir="ltr">RJHISARI</div></div><button class="cp" data-v="RJHISARI">نسخ</button></div>
-        </div>
-        <button class="btn share" id="shareBtn">مشاركة التطبيق</button>
-      </div>
-      <p class="src-note">التسجيلات الصوتية من أرشيف الإنترنت (archive.org)، والحفلات المصوّرة من يوتيوب وأرشيف الإنترنت وتُعرض من مصادرها.</p>
-    </div>
+    <div class="sec"><h2>قوائم التشغيل</h2><p class="hint">اعمل قوائم بنفسك: من أي أغنية دوس «⋯» ← «أضف لقائمة».</p><div id="plsList" class="pls"></div><button class="btn wide" id="plNew">+ قائمة جديدة</button></div>
+    <div class="sec"><h2>إحصائياتك</h2><div class="card" id="statsCard"></div></div>
   </section>
 </main>
+
 <div class="player" id="player">
   <audio id="audio" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
   <div class="p-bg"><img class="p-visbg" id="pVisBg" src="img/cover7.jpg" alt=""><canvas id="spec"></canvas></div>
@@ -72,23 +68,72 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
     <div class="p-info">
       <div class="p-title" id="pTitle">اختار أغنية أو شغّل الراديو</div>
       <div class="p-sub" id="pSub">كوكب الشرق — أم كلثوم</div>
-      <div class="p-time"><b id="cur">0:00</b> <span>/</span> <span id="dur">0:00</span></div>
+      <div class="p-time"><b id="cur">0:00</b> <span>/</span> <span id="dur">0:00</span> <span class="sleep-cd" id="sleepCd" hidden></span></div>
     </div>
   </div>
   <div class="p-seekwrap"><input type="range" id="seek" min="0" max="1000" value="0"></div>
   <div class="p-ctrls">
-    <button class="p-btn" id="prev">⏮</button>
-    <button class="p-btn main" id="play">▶</button>
-    <button class="p-btn" id="next">⏭</button>
+    <button class="p-btn" id="prev" aria-label="السابق">⏮</button>
+    <button class="p-btn main" id="play" aria-label="تشغيل">▶</button>
+    <button class="p-btn" id="next" aria-label="التالي">⏭</button>
     <button class="p-btn fav" id="pFav" aria-label="المفضل">♡</button>
   </div>
+  <div class="p-extra">
+    <button class="p-mini" id="pLyrics">📜 الكلمات والمعلومات</button>
+    <button class="p-mini" id="pSleep">🌙 توقيت نوم</button>
+    <button class="p-mini" id="pShare">↗ مشاركة</button>
+  </div>
 </div>
+
+<div class="sheet" id="lyrSheet"><div class="sheet-box">
+  <div class="sheet-head"><div><div class="sh-t" id="lyrTitle">الأغنية</div><div class="sh-s" id="lyrSub"></div></div><button class="close" data-close="lyrSheet">X</button></div>
+  <div class="cred" id="lyrCredits"></div>
+  <div id="lyrNote" class="lyr-note" hidden></div>
+  <div id="lyrLines" class="lyr-lines"></div>
+  <div class="lyr-ctrls" id="lyrCtrls" hidden>
+    <button class="p-mini" id="lyrMinus">تأخير التزامن −</button>
+    <button class="p-mini" id="lyrPlus">تقديم التزامن +</button>
+  </div>
+</div></div>
+
+<div class="sheet" id="sleepSheet"><div class="sheet-box">
+  <div class="sheet-head"><div><div class="sh-t">توقيت النوم</div><div class="sh-s">الصوت يهدى ويقف لوحده</div></div><button class="close" data-close="sleepSheet">X</button></div>
+  <div class="sleep-opts">
+    <button class="sopt" data-min="15">١٥ دقيقة</button>
+    <button class="sopt" data-min="30">٣٠ دقيقة</button>
+    <button class="sopt" data-min="60">٦٠ دقيقة</button>
+    <button class="sopt" data-min="end">آخر الأغنية</button>
+    <button class="sopt cancel" data-min="0">إلغاء التوقيت</button>
+  </div>
+</div></div>
+
+<div class="sheet" id="menuSheet"><div class="sheet-box">
+  <div class="sheet-head"><div><div class="sh-t" id="menuTitle">الأغنية</div><div class="sh-s" id="menuSub"></div></div><button class="close" data-close="menuSheet">X</button></div>
+  <div class="menu-list" id="menuList"></div>
+</div></div>
+
+<div class="sheet" id="setSheet"><div class="sheet-box">
+  <div class="sheet-head"><div><div class="sh-t">الإعدادات</div><div class="sh-s">التطبيق بيحفظ كل حاجة على جهازك</div></div><button class="close" data-close="setSheet">X</button></div>
+  <div class="set-row"><div><b>التشغيل في الخلفية</b><div class="set-h">الصوت بيكمل والشاشة مقفولة. لو المتصفح وقفه، رجّع الصوت من شريط الإشعارات.</div></div><span class="ok" id="bgState">شغال</span></div>
+  <div class="set-row"><div><b>مصدر البيانات</b><div class="set-h">البيانات (السنة/المؤلف/الملحن/المقام) من قائمة أعمال أم كلثوم على ويكيبيديا.</div></div></div>
+  <div class="set-row"><div><b>امسح بيانات الاستماع</b><div class="set-h">العدادات والمفضلة والقوائم وموضع التشغيل</div></div><button class="btn danger" id="resetAll">مسح</button></div>
+  <div class="set-row"><div><b>نسخة الموقع</b><div class="set-h" id="verLine"></div></div></div>
+</div></div>
+
+<div class="sheet cpage" id="cpage"><div class="sheet-box">
+  <div class="sheet-head"><div><div class="sh-t" id="cpTitle"></div><div class="sh-s" id="cpSub"></div></div><button class="close" data-close="cpage">X</button></div>
+  <div id="cpBody"></div>
+</div></div>
+
 <div class="overlay" id="overlay"><div class="vbox">
   <div class="vhead"><div><div class="vtitle" id="vTitle"></div><div class="vsub" id="vSub"></div></div><button class="close" id="vClose">X</button></div>
   <div id="vHolder"></div>
 </div></div>
-<script src="songs.js?v=21"></script>
-<script src="concerts.js?v=21"></script>
-<script src="app.js?v=22"></script>
+<div class="toast" id="toast"></div>
+
+<script src="songs.js?v=22"></script>
+<script src="concerts.js?v=22"></script>
+<script src="extras.js?v=1"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

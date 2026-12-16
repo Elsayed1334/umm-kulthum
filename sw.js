@@ -1,5 +1,5 @@
-var C='uk-v18';
-var SHELL=['./','./index.html','./style.css','./app.js','./songs.js','./concerts.js','./manifest.json','./icon.png'];
+var C='uk-v19';
+var SHELL=['./','./index.html','./style.css','./app.js','./songs.js','./concerts.js','./extras.js','./manifest.json','./icon.png'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(SHELL)}).catch(function(){}))});
 self.addEventListener('activate',function(e){e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C&&k.indexOf('uk-audio')!==0}).map(function(k){return caches.delete(k)}))})]))});
 self.addEventListener('message',function(e){if(e.data==='skipWaiting'){self.skipWaiting()}if(e.data&&e.data.type==='notify'&&self.registration.showNotification){self.registration.showNotification(e.data.title||'ليالي أم كلثوم',{body:e.data.body||'','icon':'./icon.png',badge:'./icon.png',tag:'uk-daily',dir:'rtl',lang:'ar'})}});
