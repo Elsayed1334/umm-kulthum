@@ -138,33 +138,10 @@ function updatePositionState(){
     }
   }catch(e){}
 }
-/* ---------- Wake Lock: منع قفل الشاشة ---------- */
-var wakeLock=null, wakeWanted=false;
-function wakeSupported(){ return !!(navigator.wakeLock && navigator.wakeLock.request); }
-function updateWakeBtn(){
-  var b=el('wakeBtn'); if(!b) return;
-  b.classList.toggle('on',wakeWanted);
-  b.textContent=wakeWanted?'🔓 قفل الشاشة مسموح':'🔒 منع قفل الشاشة';
-  b.hidden=!wakeSupported();
-}
-function requestWake(){
-  if(!wakeSupported()) return;
-  navigator.wakeLock.request('screen').then(function(l){
-    wakeLock=l;
-    l.addEventListener('release',function(){ wakeLock=null; });
-  }).catch(function(){});
-}
-function toggleWake(){
-  wakeWanted=!wakeWanted;
-  if(wakeWanted) requestWake();
-  else if(wakeLock){ try{wakeLock.release()}catch(e){} wakeLock=null; }
-  updateWakeBtn();
-}
 document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState==='visible'){
-    if(wakeWanted&&!wakeLock) requestWake();
-    if(wantPlay&&A.paused&&A.src){ try{A.play().catch(function(){})}catch(e){} }
-  }
+  /* مفيش Wake Lock خالص: الشاشة تقفل عادي والصوت يكمل.
+     لما المستخدم يرجع للصفحة بنكمّل لو كانت نيّته يشغّل. */
+  if(document.visibilityState==='visible'&&wantPlay&&A.paused&&A.src){ try{A.play().catch(function(){})}catch(e){} }
 });
 
 el('play').onclick=function(){ if(cur<0){play(0);return;} if(A.paused)A.play(); else A.pause(); };
@@ -196,7 +173,6 @@ el('radioBtn').onclick=function(){
   radio=!radio; setRadioUI();
   if(radio){ el('radioName').textContent='…'; play(nextRandom()); }
 };
-var wb=el('wakeBtn'); if(wb){ wb.onclick=toggleWake; updateWakeBtn(); }
 el('q').oninput=function(){
   var q=this.value.trim();
   document.querySelectorAll('#view-songs .card-song').forEach(function(c){

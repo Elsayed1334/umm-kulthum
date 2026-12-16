@@ -125,6 +125,3 @@ main{max-width:1100px;margin:0 auto;padding:12px}
 .player>.p-top,.player>.p-seekwrap,.player>.p-ctrls{position:relative;z-index:2}
 
 
-.p-wakewrap{display:flex;justify-content:center;margin-top:8px}
-.wake-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,207,92,.35);color:#ffcf5c;border-radius:999px;padding:7px 14px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.wake-btn.on{background:linear-gradient(135deg,#ffcf5c,#e0a93b);color:#221a00;border-color:transparent}
