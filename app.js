@@ -138,7 +138,7 @@ function play(i,noReset){
   if(i<0||i>=SONGS.length)return;
   cur=i; var s=SONGS[i]; curKey=favKey(s); wantPlay=true;
   if(!noReset)errN=0;
-  A.preload='auto'; A.src=s.u; A.play().catch(function(){});
+  A.preload='auto'; setSrc(s);
   $('pTitle').textContent=s._t;
   showSub(s);
   if(s.c){$('pCover').src=s.c;try{$('player').style.setProperty('--pc','url("'+s.c+'")')}catch(e){}; if($('pVisBg'))$('pVisBg').src=s.c}
@@ -306,11 +306,13 @@ function openLyrics(s){
       el.onclick=function(){var t=s._tms[+el.dataset.i];if(t!=null&&isFinite(t)){A.currentTime=Math.max(0,t-OFFSET)}}
     });
     $('lyrCtrls').hidden=false;
+    $('lyrKaraBtn').hidden=false;
+    $('lyrKaraBtn').onclick=function(){closeSheet('lyrSheet');openKara(s)};
     highlightLyric();
   }else{
     note.hidden=false;
     note.textContent='نص الكلمات مش معروض هنا (حقوق الملكية) — بس المؤلف والملحن والمقام والسنة موثّقين فوق.';
-    $('lyrCtrls').hidden=true;
+    $('lyrCtrls').hidden=true; $('lyrKaraBtn').hidden=true;
   }
   openSheet('lyrSheet');
 }
@@ -347,6 +349,8 @@ function openMenu(s,idx){
   });
   add('↗ مشاركة الأغنية',function(){shareSong(s)});
   add('📜 الكلمات والمعلومات',function(){openLyrics(s)});
+  add(OFF[s.u]?'✓ محمّلة للأوفلاين — امسحها':'⤓ حمّلها للأوفلاين',function(){if(OFF[s.u])delOff(s.u);else dlSong(s)});
+  if(lyrEntry(s))add('🎤 كاريوكي',function(){openKara(s)});
   openSheet('menuSheet');
 }
 /* ================= البحث والفلاتر ================= */
@@ -376,7 +380,7 @@ function matchChips(s){
   var ks=Object.keys(activeChips); if(!ks.length)return true;
   for(var i=0;i<ks.length;i++){
     var k=ks[i];
-    if(k==='1950'||k==='1960'||k==='1970'){ if(Math.floor((s.y||0)/10)*10!==+k) return false; }
+    if(/^\d{4}$/.test(k)){ if(Math.floor((s.y||0)/10)*10!==+k) return false; }
     else if((s.q||'')!==k && (s.g||'')!==k) return false;
   }
   return true;
@@ -491,6 +495,198 @@ if($('resetAll'))$('resetAll').onclick=function(){
   ['uk_favs','uk_plays','uk_listen','uk_pls','uk_pos'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
   FAV={};PLAYS={};LISTEN=0;PLS=[];renderFavs();renderSongs();updateStats();toast('اتمسحت');
 };
+
+/* ================= أوفلاين + جودة تلقائية ================= */
+var OFF=ls('uk_off',{})||{};
+function netSlow(){
+  var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(!c)return false;
+  if(c.saveData)return true;
+  return /(^|-)(slow-)?2g$|^3g$/.test(c.effectiveType||'');
+}
+function variant(s){
+  if(!netSlow())return s;
+  var cands=SONGS.filter(function(x){return norm(x.t)===norm(s.t)&&x.u!==s.u&&x.br&&s.br&&x.br<s.br});
+  return cands.length?cands[0]:s;
+}
+function setSrc(s){
+  var use=variant(s);
+  if(OFF[use.u]&&window.caches){
+    caches.open('uk-audio-v1').then(function(c){return c.match(use.u)}).then(function(r){return r?r.blob():null}).then(function(b){
+      if(b){A.src=URL.createObjectURL(b)}else{A.src=use.u}
+      A.play().catch(function(){});
+    }).catch(function(){A.src=use.u;A.play().catch(function(){})});
+  }else{A.src=use.u;A.play().catch(function(){})}
+}
+function dlSong(s){
+  if(!window.caches){toast('المتصفح مش بيدعم التحميل');return}
+  toast('بنحمّل «'+s._t+'»…');
+  fetch(s.u,{mode:'cors'}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var cp=r.clone();
+    return r.blob().then(function(b){return {b:b,cp:cp}});
+  }).then(function(o){
+    return caches.open('uk-audio-v1').then(function(c){return c.put(s.u,o.cp).then(function(){
+      OFF[s.u]={t:s._t,size:o.b.size};ss('uk_off',OFF);renderOff();toast('اتحمّلت — تشتغل من غير نت');
+    })});
+  }).catch(function(e){toast('مش عارف أحمّلها: '+e.message)});
+}
+function delOff(url){
+  caches.open('uk-audio-v1').then(function(c){return c.delete(url)}).then(function(){delete OFF[url];ss('uk_off',OFF);renderOff();toast('اتمسحت')});
+}
+function renderOff(){
+  var w=$('offList'); if(!w)return;
+  var ks=Object.keys(OFF);
+  var tot=ks.reduce(function(a,k){return a+(OFF[k].size||0)},0);
+  if($('offSize'))$('offSize').textContent=ks.length?(ks.length+' أغنية · '+(tot/1048576).toFixed(1)+' ميجا'):'مفيش حاجة محمّلة';
+  w.innerHTML='';
+  ks.forEach(function(k){
+    var d=document.createElement('div'); d.className='set-row';
+    d.innerHTML='<div><b>'+esc(OFF[k].t)+'</b><div class="set-h">'+((OFF[k].size||0)/1048576).toFixed(1)+' ميجا</div></div><button class="btn danger">مسح</button>';
+    d.querySelector('button').onclick=function(){delOff(k)};
+    w.appendChild(d);
+  });
+}
+function renderNet(){
+  var c=navigator.connection||{};
+  if($('netState'))$('netState').textContent=(c.effectiveType||'—')+(c.saveData?' · توفير بيانات':'');
+}
+/* ================= كاريوكي ================= */
+var karaSong=null;
+function openKara(s){
+  var e=lyrEntry(s); if(!e||!e.lines){toast('الكلمات ملك العام مش متاحة للأغنية دي');return}
+  karaSong=s; s._lines=e.lines; s._tms=s._tms||buildTimings(s,e.lines.length);
+  $('karaTitle').textContent=s._t; $('karaSrc').textContent=e.src||'';
+  $('karaBox').innerHTML=e.lines.map(function(l,i){return '<div class="kara-line" data-i="'+i+'">'+esc(l)+'</div>'}).join('');
+  $('kara').classList.add('show'); karaTick();
+}
+function karaTick(){
+  if(!karaSong||!$('kara').classList.contains('show'))return;
+  var t=A.currentTime+OFFSET,idx=-1,i;
+  for(i=0;i<karaSong._tms.length;i++){if(t>=karaSong._tms[i])idx=i;else break}
+  var els=$('karaBox').querySelectorAll('.kara-line');
+  for(i=0;i<els.length;i++){els[i].classList.toggle('on',i===idx)}
+  if(idx>=0&&els[idx]&&!els[idx]._s){els[idx]._s=true;try{els[idx].scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+  if(idx>0&&els[idx-1])els[idx-1]._s=false;
+}
+setInterval(karaTick,700);
+
+if($('karaClose'))$('karaClose').onclick=function(){$('kara').classList.remove('show')};
+if($('karaPlay'))$('karaPlay').onclick=function(){if(A.paused){wantPlay=true;A.play().catch(function(){})}else{wantPlay=false;A.pause()}};
+if($('karaNext'))$('karaNext').onclick=function(){
+  if(!karaSong||!karaSong._tms)return;
+  var t=A.currentTime+OFFSET,idx=-1,i;
+  for(i=0;i<karaSong._tms.length;i++){if(t>=karaSong._tms[i])idx=i;else break}
+  var n=Math.min(karaSong._tms.length-1,idx+1);
+  A.currentTime=Math.max(0,karaSong._tms[n]-OFFSET); karaTick();
+};
+if($('karaPrev'))$('karaPrev').onclick=function(){
+  if(!karaSong||!karaSong._tms)return;
+  var t=A.currentTime+OFFSET,idx=0,i;
+  for(i=0;i<karaSong._tms.length;i++){if(t>=karaSong._tms[i])idx=i;else break}
+  var n=Math.max(0,idx-1);
+  A.currentTime=Math.max(0,karaSong._tms[n]-OFFSET); karaTick();
+};
+
+/* ================= لعبة مين غنّى ================= */
+var Q={score:0,streak:0,best:ls('uk_best',0)||0,i:0};
+function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
+function qPool(key){return uniq(SONGS.map(function(s){return s[key]}))}
+function newQ(){
+  var types=['m','w','y','ma'].filter(function(t){return qPool(t).length>3});
+  var t=types[Math.floor(Math.random()*types.length)];
+  var withC=SONGS.filter(function(s){return s[t]});
+  var s=withC[Math.floor(Math.random()*withC.length)];
+  var label={m:'مين لحّن',w:'مين كتب كلمات',y:'سنة أول تقديم',ma:'مقام'}[t];
+  var ans=String(s[t]);
+  var pool=qPool(t).map(String).filter(function(x){return x!==ans});
+  var opts=[ans];
+  while(opts.length<4&&pool.length){opts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+  opts.sort(function(){return Math.random()-.5});
+  return {q:label+' «'+s._t+'»؟',opts:opts,ans:ans,song:s};
+}
+function renderQ(){
+  var w=$('quizBox'); if(!w)return;
+  if(!Q.cur)Q.cur=newQ();
+  var c=Q.cur;
+  w.innerHTML='<div class="quiz-head"><div><b>'+Q.score+'</b> نقطة</div><div>سلسلة: <b>'+Q.streak+'</b></div><div>أحسن نتيجة: <b>'+Q.best+'</b></div></div>'+
+    '<div class="quiz-q">'+esc(c.q)+'</div><div class="quiz-opts" id="qopts"></div><div class="quiz-fb" id="qfb"></div>';
+  var o=$('qopts');
+  c.opts.forEach(function(op){
+    var b=document.createElement('button'); b.className='qopt'; b.textContent=op;
+    b.onclick=function(){
+      if(b.disabled)return;
+      o.querySelectorAll('.qopt').forEach(function(x){x.disabled=true});
+      var ok=op===c.ans;
+      b.classList.add(ok?'good':'bad');
+      if(!ok){o.querySelectorAll('.qopt').forEach(function(x){if(x.textContent===c.ans)x.classList.add('good')})}
+      if(ok){Q.score+=10;Q.streak++;if(Q.score>Q.best){Q.best=Q.score;ss('uk_best',Q.best)}}
+      else{Q.streak=0}
+      $('qfb').innerHTML=(ok?'<span style="color:#7bd88f">صح ✓</span>':'<span style="color:#ff8b9a">غلط — الصح: '+esc(c.ans)+'</span>')+' <button class="p-mini" id="qnext">السؤال اللي بعده</button>';
+      $('qnext').onclick=function(){Q.cur=newQ();renderQ()};
+    };
+    o.appendChild(b);
+  });
+}
+/* ================= التصنيف ================= */
+function renderCats(){
+  var w=$('catsBody'); if(!w)return;
+  var groups=[['حسب القالب','q',['قصيدة','طقطوقة','مونولوج']],['حسب النوع','g',['عاطفي','وطني','ديني']],['حسب العقد','dec',['1930','1940','1950','1960','1970']]];
+  var html='';
+  groups.forEach(function(gr){
+    html+='<div class="sec"><h2>'+gr[0]+'</h2><div class="grid">';
+    gr[2].forEach(function(v){
+      var n=SONGS.filter(function(s){return gr[1]==='dec'?(s.y&&Math.floor(s.y/10)*10===+v):(s[gr[1]]===v)}).length;
+      if(!n)return;
+      html+='<div class="card-song" data-cat="'+gr[1]+'" data-v="'+esc(v)+'"><div class="cs-t">'+esc(v)+'</div><div class="cs-d">'+n+' أغنية</div></div>';
+    });
+    html+='</div></div>';
+  });
+  w.innerHTML=html;
+  w.querySelectorAll('[data-cat]').forEach(function(el){
+    el.onclick=function(){
+      activeChips={}; var k=el.dataset.v;
+      if(el.dataset.cat==='dec'){k=k}else{}
+      activeChips[k]=1;
+      document.querySelector('.tab[data-v="songs"]').click();
+      renderChips(); applyFilters();
+    };
+  });
+}
+/* ================= التنبيه اليومي ================= */
+var REM=ls('uk_remind',{on:false,time:'21:00'})||{on:false,time:'21:00'};
+function renderRem(){
+  if($('remindTime'))$('remindTime').value=REM.time||'21:00';
+  if($('remindState'))$('remindState').textContent=REM.on?('مفعّل يوميًا '+REM.time):'متوقف';
+}
+function scheduleRem(){
+  clearTimeout(window.__remT);
+  if(!REM.on)return;
+  var p=(REM.time||'21:00').split(':'),now=new Date(),t=new Date();
+  t.setHours(+p[0]||21,+p[1]||0,0,0);
+  if(t<=now)t.setDate(t.getDate()+1);
+  window.__remT=setTimeout(function(){fireRem();scheduleRem()},t-now);
+}
+function fireRem(){
+  var body='وقت أم كلثوم — افتح التطبيق واسمع حاجة النهاردة';
+  if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
+    navigator.serviceWorker.controller.postMessage({type:'notify',title:'ليالي أم كلثوم',body:body});
+  }else if(window.Notification&&Notification.permission==='granted'){
+    try{new Notification('ليالي أم كلثوم',{body:body,icon:'icon.png'})}catch(e){}
+  }
+}
+if($('remindOn'))$('remindOn').onclick=function(){
+  if(!('Notification' in window)){toast('المتصفح مش بيدعم التنبيهات');return}
+  Notification.requestPermission().then(function(p){
+    if(p!=='granted'){toast('لازم توافق على التنبيهات');return}
+    REM.on=!REM.on;REM.time=$('remindTime').value||REM.time;ss('uk_remind',REM);renderRem();scheduleRem();
+    toast(REM.on?'التنبيه اتفعّل':'التنبيه اتوقف');
+  });
+};
+if($('remindTest'))$('remindTest').onclick=function(){fireRem();toast('بعتنا تنبيه تجربة')};
+if($('remindTime'))$('remindTime').onchange=function(){REM.time=this.value;ss('uk_remind',REM);renderRem();scheduleRem()};
+renderRem();scheduleRem();renderOff();renderNet();
+
 /* ================= تشغيل ابتدائي ================= */
 function deepLink(){
   var h=location.hash||'';
@@ -501,7 +697,7 @@ function deepLink(){
   if(p.get('radio')){radio=true;setRadioUI();play(Math.floor(Math.random()*SONGS.length))}
   return false;
 }
-renderSongs();renderConcerts();renderFavs();renderBio();renderFilms();renderChips();updateStats();
+renderSongs();renderConcerts();renderFavs();renderBio();renderFilms();renderChips();updateStats();renderCats();renderQ();
 if(window.BIO&&$('verLine'))$('verLine').textContent='app v23 · sw v18 · '+SONGS.length+' أغنية';
 if(!deepLink())resumeCard();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}

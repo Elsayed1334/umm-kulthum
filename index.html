@@ -18,7 +18,7 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 <meta name="apple-mobile-web-app-title" content="ليالي أم كلثوم">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
 </head>
@@ -32,6 +32,8 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
   <button class="tab" data-v="concerts">الحفلات</button>
   <button class="tab" data-v="bio">السيرة</button>
   <button class="tab" data-v="films">الأفلام</button>
+  <button class="tab" data-v="cats">تصنيف</button>
+  <button class="tab" data-v="quiz">مين غنّى</button>
   <button class="tab" data-v="favs">المفضلة <span id="cFav"></span></button>
   <button class="radio-btn" id="radioBtn">🔴 راديو أم كلثوم</button>
 </nav>
@@ -53,6 +55,8 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
     <div class="sec"><h2>أفلامها الستة</h2><p class="hint">مثّلت وغنت في ستة أفلام بين ١٩٣٦ و١٩٤٧. اضغط على أي فيلم تشوف أغانيه.</p><div class="grid" id="filmsGrid"></div></div>
     <div class="sec" id="filmSongsSec" hidden><h2 id="filmSongsTitle"></h2><div class="grid" id="filmSongs"></div></div>
   </section>
+  <section class="view" id="view-cats"><div class="sec"><h2>تصنيف الأغاني</h2><p class="hint">اضغط على أي تصنيف تشوف أغانيه.</p></div><div id="catsBody"></div></section>
+  <section class="view" id="view-quiz"><div class="sec"><h2>لعبة «مين غنّى»</h2><p class="hint">أسئلة من بيانات موثقة: المؤلف، الملحن، المقام، وسنة أول تقديم.</p><div class="card" id="quizBox"></div></div></section>
   <section class="view" id="view-favs">
     <div class="sec"><h2>المفضلة <span id="cFavTop"></span></h2><p class="hint">كل أغنية أو حفلة دُست على القلب بتتجمع هنا وتفضل محفوظة على جهازك.</p><div class="grid" id="favs"></div><div class="empty" id="favEmpty">لسه مفيش حاجة في المفضلة — دوس على القلب ♡ في أي أغنية أو حفلة.</div></div>
     <div class="sec"><h2>قوائم التشغيل</h2><p class="hint">اعمل قوائم بنفسك: من أي أغنية دوس «⋯» ← «أضف لقائمة».</p><div id="plsList" class="pls"></div><button class="btn wide" id="plNew">+ قائمة جديدة</button></div>
@@ -90,7 +94,7 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
   <div class="cred" id="lyrCredits"></div>
   <div id="lyrNote" class="lyr-note" hidden></div>
   <div id="lyrLines" class="lyr-lines"></div>
-  <div class="lyr-ctrls" id="lyrCtrls" hidden>
+  <div class="lyr-ctrls" id="lyrCtrls" hidden><button class="p-mini" id="lyrKaraBtn" hidden>🎤 كاريوكي بشاشة كاملة</button>
     <button class="p-mini" id="lyrMinus">تأخير التزامن −</button>
     <button class="p-mini" id="lyrPlus">تقديم التزامن +</button>
   </div>
@@ -115,6 +119,9 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 <div class="sheet" id="setSheet"><div class="sheet-box">
   <div class="sheet-head"><div><div class="sh-t">الإعدادات</div><div class="sh-s">التطبيق بيحفظ كل حاجة على جهازك</div></div><button class="close" data-close="setSheet">X</button></div>
   <div class="set-row"><div><b>التشغيل في الخلفية</b><div class="set-h">الصوت بيكمل والشاشة مقفولة. لو المتصفح وقفه، رجّع الصوت من شريط الإشعارات.</div></div><span class="ok" id="bgState">شغال</span></div>
+  <div class="set-row"><div><b>التنبيه اليومي</b><div class="set-h">تنبيه يومي في الوقت اللي تختاره. لازم توافق على التنبيهات، وبيشتغل والتطبيق مقفول على أندرويد (Periodic Sync) أو مفتوح.</div><div class="set-h" id="remindState">متوقف</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="time" id="remindTime" value="21:00"><button class="btn" id="remindOn">تشغيل/إيقاف</button><button class="p-mini" id="remindTest">تجربة</button></div></div>
+  <div class="set-row"><div><b>الشبكة والجودة التلقائية</b><div class="set-h">على الشبكة البطيئة أو وضع توفير البيانات بينزل نسخة أخف من التسجيل لو موجودة، وبيقلل تحميل الأغلفة.</div><div class="set-h">الشبكة الحالية: <span id="netState">—</span></div></div></div>
+  <div class="set-row"><div style="flex:1"><b>تحميل للأوفلاين</b><div class="set-h" id="offSize">مفيش حاجة محمّلة</div><div id="offList"></div></div></div>
   <div class="set-row"><div><b>مصدر البيانات</b><div class="set-h">البيانات (السنة/المؤلف/الملحن/المقام) من قائمة أعمال أم كلثوم على ويكيبيديا.</div></div></div>
   <div class="set-row"><div><b>امسح بيانات الاستماع</b><div class="set-h">العدادات والمفضلة والقوائم وموضع التشغيل</div></div><button class="btn danger" id="resetAll">مسح</button></div>
   <div class="set-row"><div><b>نسخة الموقع</b><div class="set-h" id="verLine"></div></div></div>
@@ -129,11 +136,12 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
   <div class="vhead"><div><div class="vtitle" id="vTitle"></div><div class="vsub" id="vSub"></div></div><button class="close" id="vClose">X</button></div>
   <div id="vHolder"></div>
 </div></div>
+<div class="kara" id="kara"><div class="kara-top"><div><div class="kara-t" id="karaTitle"></div><div class="kara-s" id="karaSrc"></div></div><button class="close" id="karaClose">X</button></div><div class="kara-box" id="karaBox"></div><div class="kara-ctrl"><button class="p-mini" id="karaPrev">السطر اللي فات</button><button class="p-mini" id="karaPlay">تشغيل/إيقاف</button><button class="p-mini" id="karaNext">السطر اللي بعده</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="songs.js?v=22"></script>
 <script src="concerts.js?v=22"></script>
-<script src="extras.js?v=1"></script>
-<script src="app.js?v=23"></script>
+<script src="extras.js?v=2"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>
