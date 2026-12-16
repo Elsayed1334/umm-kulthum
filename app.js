@@ -125,12 +125,14 @@ function setMediaSession(title, cover){
     navigator.mediaSession.setActionHandler('nexttrack',function(){el('next').click()});
     navigator.mediaSession.setActionHandler('seekbackward',function(d){var s=(d&&d.seekOffset)||15;A.currentTime=Math.max(0,A.currentTime-s)});
     navigator.mediaSession.setActionHandler('seekforward',function(d){var s=(d&&d.seekOffset)||15;A.currentTime=Math.min(A.duration||1e9,A.currentTime+s)});
-    navigator.mediaSession.setActionHandler('seekto',function(d){if(d&&d.seekTime!=null)A.currentTime=d.seekTime});
+    navigator.mediaSession.setActionHandler('seekto',function(d){if(d&&d.seekTime!=null){try{if(A.fastSeek&&d.fastSeek)A.fastSeek(d.seekTime);else A.currentTime=d.seekTime}catch(e){A.currentTime=d.seekTime}}updatePositionState()});
     navigator.mediaSession.setActionHandler('stop',function(){wantPlay=false;A.pause();A.currentTime=0});
   }catch(e){}
 }
 function setPlaybackState(st){ try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState=st; }catch(e){} }
 A.addEventListener('loadedmetadata',updatePositionState);
+A.addEventListener('durationchange',updatePositionState);
+A.addEventListener('ratechange',updatePositionState);
 function updatePositionState(){
   try{
     if('mediaSession' in navigator && navigator.mediaSession.setPositionState && isFinite(A.duration) && A.duration>0){
@@ -138,11 +140,33 @@ function updatePositionState(){
     }
   }catch(e){}
 }
+/* ---------- ضمان استمرار الصوت في الخلفية ---------- */
+function ensurePlay(tag){
+  try{
+    if(!wantPlay||!A.src) return;
+    if(!A.paused||A.ended) return;
+    A.play().catch(function(){});
+    window.__ukLastResume=tag||'';
+  }catch(e){}
+}
 document.addEventListener('visibilitychange',function(){
-  /* مفيش Wake Lock خالص: الشاشة تقفل عادي والصوت يكمل.
-     لما المستخدم يرجع للصفحة بنكمّل لو كانت نيّته يشغّل. */
-  if(document.visibilityState==='visible'&&wantPlay&&A.paused&&A.src){ try{A.play().catch(function(){})}catch(e){} }
+  /* مفيش Wake Lock خالص: الشاشة تقفل عادي والصوت يكمل. */
+  if(document.visibilityState==='visible') ensurePlay('visible');
 });
+window.addEventListener('pageshow',function(){ensurePlay('pageshow')});
+window.addEventListener('focus',function(){ensurePlay('focus')});
+window.addEventListener('online',function(){ensurePlay('online')});
+/* لو النظام وقف التشغيل من نفسه (مش المستخدم) بنحاول نرجّعه ٣ مرات */
+var guardN=0;
+A.addEventListener('play',function(){guardN=0});
+A.addEventListener('pause',function(){
+  if(!wantPlay||A.ended) return;
+  if(guardN>=3) return;
+  guardN++;
+  setTimeout(function(){ if(wantPlay&&A.paused&&!A.ended) ensurePlay('guard'+guardN); },700*guardN);
+});
+A.addEventListener('stalled',function(){ setTimeout(function(){ensurePlay('stalled')},1500) });
+document.addEventListener('freeze',function(){/* بعض المتصفحات بتبعت freeze — مش بنعمل حاجة، الصوت بيكمل */});
 
 el('play').onclick=function(){ if(cur<0){play(0);return;} if(A.paused)A.play(); else A.pause(); };
 el('next').onclick=function(){ play(radio?nextRandom():(cur+1)%all.length) };
@@ -153,15 +177,18 @@ A.onplay=function(){wantPlay=true;el('play').textContent='⏸';el('player').clas
 A.onpause=function(){if(!A.ended&&document.visibilityState==='hidden'){/* وقفة من النظام مش من المستخدم: بنسيب النية زي ما هي */}else{wantPlay=false}el('play').textContent='▶';el('player').classList.remove('playing');setPlaybackState('paused');if(window.Android&&window.Android.bgStop){try{window.Android.bgStop()}catch(e){}}};
 A.ontimeupdate=function(){ el('cur').textContent=fmt(A.currentTime); if(A.duration){el('dur').textContent=fmt(A.duration); el('seek').value=Math.round(A.currentTime/A.duration*1000)} updatePositionState(); };
 A.onended=function(){ play(radio?nextRandom():(cur+1)%all.length) };
+var errN=0;
 A.onerror=function(){
-  if(A.getAttribute('crossorigin')&&!crossRetry){
-    crossRetry=true; mode='sim';
-    A.removeAttribute('crossorigin');
-    var u=A.currentSrc||A.src; A.src=u; A.play().catch(function(){});
+  if(A.getAttribute('crossorigin')){A.removeAttribute('crossorigin')}
+  if(wantPlay&&errN<2&&A.src){
+    errN++;
+    var u=A.currentSrc||A.src;
+    setTimeout(function(){ try{A.src=u;A.load();A.play().catch(function(){})}catch(e){} },1200*errN);
     return;
   }
   if(radio){setTimeout(function(){play(nextRandom())},2500)} else {el('pTitle').textContent='مشكلة في تحميل التسجيل — جرّب أغنية تانية'}
 };
+A.addEventListener('playing',function(){errN=0});
 el('seek').oninput=function(){ if(A.duration) A.currentTime=A.duration*(this.value/1000) };
 function setRadioUI(){
   var b=el('radioBtn'); b.classList.toggle('on',radio);
