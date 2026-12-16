@@ -244,7 +244,8 @@ function armSleep(min){
   if(min==='end'){SLEEP.at=0;$('sleepCd').hidden=false;$('sleepCd').textContent='· نوم في آخر الأغنية';closeSheet('sleepSheet');toast('هيقف في آخر الأغنية');return}
   SLEEP.at=Date.now()+min*60000;
   SLEEP.timer=setTimeout(function(){stopSleep('وقت النوم — وقف التشغيل')},min*60000);
-  $('sleepCd').hidden=false; closeSheet('sleepSheet'); toast('هيقف بعد '+min+' دقيقة');
+  $('sleepCd').hidden=false; $('sleepCd').textContent='· نوم بعد '+min+' د';
+  closeSheet('sleepSheet'); toast('هيقف بعد '+min+' دقيقة');
 }
 function stopSleep(msg){
   wantPlay=false; A.pause(); SLEEP.armed=false; clearTimeout(SLEEP.timer); SLEEP.at=0;
@@ -397,6 +398,7 @@ function openConcert(c){
   $('cpTitle').textContent=c.t;
   $('cpSub').textContent=c.sub||'';
   var yr=(c.sub||'').match(/\d{4}/);
+  if(!yr){var m=SONGS.filter(function(s){return norm(s.t)===norm(c.t)||norm(s.a||'')===norm(c.t)}).filter(function(s){return s.y})[0];if(m)yr=[String(m.y)]}
   var body=$('cpBody'); body.innerHTML='';
   var meta='<div class="cp-meta">'+
     '<div class="cp-m"><b>'+(yr?yr[0]:'—')+'</b><span>السنة</span></div>'+
