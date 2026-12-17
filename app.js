@@ -264,8 +264,9 @@ setInterval(function(){
 $('pSleep').onclick=function(){openSheet('sleepSheet')};
 
 /* ---- مشاركة ---- */
+var SITE='https://omkalthoum.itqan-ifrs.com/';
 function shareSong(s){
-  var url=location.origin+location.pathname+'#s='+encodeURIComponent(s.t);
+  var url=SITE+'#s='+encodeURIComponent(s.t);
   var txt=s._t+' — أم كلثوم'+(s.y?' ('+s.y+')':'');
   if(navigator.share){navigator.share({title:'ليالي أم كلثوم',text:txt,url:url}).catch(function(){})}
   else{navigator.clipboard.writeText(url).then(function(){toast('اتنسخ اللينك')}).catch(function(){toast(url)})}

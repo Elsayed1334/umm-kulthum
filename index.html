@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>
 /* نسخة الكاش: لو الرقم اتغير بنمسح الكاش القديم والـservice worker مرة واحدة */
-(function(){try{var V='uk-21';if(localStorage.getItem('uk_swv')!==V){localStorage.setItem('uk_swv',V);
+(function(){try{var V='uk-22';if(localStorage.getItem('uk_swv')!==V){localStorage.setItem('uk_swv',V);
 if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}
 if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('uk-audio')!==0)caches.delete(k)})})}}}catch(e){}})();
 </script>
@@ -12,13 +12,24 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 <title>ليالي أم كلثوم — أغانيها كاملة وحفلاتها وراديو ٢٤ ساعة</title>
 <meta name="description" content="ليالي أم كلثوم: كل أغانيها كاملة، حفلاتها فيديو، وراديو ٢٤ ساعة. مجاني بدون إعلانات.">
 <meta name="theme-color" content="#1a1206">
+<link rel="canonical" href="https://omkalthoum.itqan-ifrs.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ليالي أم كلثوم">
+<meta property="og:title" content="ليالي أم كلثوم — أغانيها كاملة وحفلاتها وراديو ٢٤ ساعة">
+<meta property="og:description" content="كل أغاني أم كلثوم كاملة، حفلاتها فيديو، وراديو ٢٤ ساعة. مجاني بدون إعلانات.">
+<meta property="og:url" content="https://omkalthoum.itqan-ifrs.com/">
+<meta property="og:image" content="https://omkalthoum.itqan-ifrs.com/img/cover7.jpg">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ليالي أم كلثوم">
+<meta name="twitter:image" content="https://omkalthoum.itqan-ifrs.com/img/cover7.jpg">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ليالي أم كلثوم">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
 </head>
@@ -142,6 +153,6 @@ if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(functi
 <script src="songs.js?v=22"></script>
 <script src="concerts.js?v=22"></script>
 <script src="extras.js?v=2"></script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
