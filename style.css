@@ -204,3 +204,12 @@ main{max-width:1100px;margin:0 auto;padding:12px}
 .qopt.bad{background:#3a1a1f;border-color:#7a2a34;color:#ffc9d1}
 .quiz-fb{margin-top:12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 input[type=time]{background:#241a0b;border:1px solid #3f2f12;color:var(--txt);border-radius:10px;padding:8px;font-family:inherit}
+
+/* ================= THEME v2 — سلامة العرض واللمس (طبقة آمنة) ================= */
+html{overflow-x:clip}
+body{overflow-x:clip;max-width:100%}
+img,video,iframe{max-width:100%}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:640px){
+  button,[role="button"],.btn,.chip,.tab,.more{min-height:44px}
+}
